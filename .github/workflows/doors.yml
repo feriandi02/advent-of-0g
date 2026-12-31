@@ -26,22 +26,23 @@ jobs:
         if: inputs.stage == 'all' || inputs.stage == 'iv'
         run: |
           npm run ask -- "What was my Christmas wish?" | tee door-iv.txt
-          npm run ask -- "When did I tell you my Christmas wish? Quote it back with the date I said it." | tee -a door-iv.txt
+          npm run ask -- "Quote back a line from A Christmas Carol that you remember, and say what date it was saved." | tee -a door-iv.txt
+          npm run ask -- "What book did I save for Door III, and quote its opening line back to me." | tee -a door-iv.txt
       - name: Door V install 0gm-memory and save
         if: inputs.stage == 'all' || inputs.stage == 'v'
         run: |
           python3 -m pip install --user -q uv
           ~/.local/bin/uvx --from 0gm-memory 0gm-memory --help | head -20 | tee door-v.txt
-          head -c 270000 samples/the-cricket-on-the-hearth.txt > /tmp/session.txt
+          cat samples/a-christmas-carol.txt samples/the-cricket-on-the-hearth.txt | head -c 300000 > /tmp/session.txt
           wc -c /tmp/session.txt | tee -a door-v.txt
-          npm run save -- "Door V workbench session, 31 December 2026. The workbench codeword is reindeer-workbench-31. I installed 0gm-memory in a cloud coding-agent runner and saved this long session (an excerpt of The Cricket on the Hearth) so my agent remembers it." --with /tmp/session.txt | tee -a door-v.txt
+          echo y | npm run save -- "Door V workbench session, 31 December 2026. The workbench codeword is reindeer-workbench-31. I installed 0gm-memory in a cloud coding-agent runner and saved this long session so my agent remembers it." --with /tmp/session.txt | tee -a door-v.txt
           npm run ask -- "What is the Door V workbench codeword I saved on 31 December 2026? Quote the sentence it was in, with the date." | tee -a door-v.txt
       - name: Door VI tool
         if: inputs.stage == 'all' || inputs.stage == 'vi'
-        run: npm run tool | tee door-vi.txt
+        run: printf 'Add a wool scarf for my sister to the gift list, then tell me what is on the list.\n/exit\n' | npm run tool | tee door-vi.txt
       - name: Door VII final ask
         if: inputs.stage == 'all' || inputs.stage == 'vii'
-        run: npm run ask -- "What was my Christmas wish, and what is the Door V workbench codeword? Quote both back with the dates I said them." | tee door-vii.txt
+        run: npm run ask -- "What is the Door V workbench codeword, and quote a line from A Christmas Carol you remember? Give the dates." | tee door-vii.txt
       - name: Summary
         if: always()
         run: |
