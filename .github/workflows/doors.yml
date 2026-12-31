@@ -1,0 +1,56 @@
+name: doors
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: Which door stage to run
+        type: choice
+        default: all
+        options: [all, iv, v, vi, vii]
+permissions:
+  contents: read
+jobs:
+  doors:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      ZG_API_KEY: ${{ secrets.ZG_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Door IV ask
+        if: inputs.stage == 'all' || inputs.stage == 'iv'
+        run: |
+          npm run ask -- "What was my Christmas wish?" | tee door-iv.txt
+          npm run ask -- "When did I tell you my Christmas wish? Quote it back with the date I said it." | tee -a door-iv.txt
+      - name: Door V install 0gm-memory and save
+        if: inputs.stage == 'all' || inputs.stage == 'v'
+        run: |
+          python3 -m pip install --user -q uv
+          ~/.local/bin/uvx --from 0gm-memory 0gm-memory --help | head -20 | tee door-v.txt
+          head -c 270000 samples/the-cricket-on-the-hearth.txt > /tmp/session.txt
+          wc -c /tmp/session.txt | tee -a door-v.txt
+          npm run save -- "Door V workbench session, 31 December 2026. The workbench codeword is reindeer-workbench-31. I installed 0gm-memory in a cloud coding-agent runner and saved this long session (an excerpt of The Cricket on the Hearth) so my agent remembers it." --with /tmp/session.txt | tee -a door-v.txt
+          npm run ask -- "What is the Door V workbench codeword I saved on 31 December 2026? Quote the sentence it was in, with the date." | tee -a door-v.txt
+      - name: Door VI tool
+        if: inputs.stage == 'all' || inputs.stage == 'vi'
+        run: npm run tool | tee door-vi.txt
+      - name: Door VII final ask
+        if: inputs.stage == 'all' || inputs.stage == 'vii'
+        run: npm run ask -- "What was my Christmas wish, and what is the Door V workbench codeword? Quote both back with the dates I said them." | tee door-vii.txt
+      - name: Summary
+        if: always()
+        run: |
+          for f in door-iv.txt door-v.txt door-vi.txt door-vii.txt; do
+            if [ -f "$f" ]; then echo "## $f" >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"; cat "$f" >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"; fi
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: door-outputs
+          path: door-*.txt
+          if-no-files-found: ignore
