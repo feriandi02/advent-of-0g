@@ -35,7 +35,9 @@ jobs:
           ~/.local/bin/uvx --from 0gm-memory 0gm-memory --help | head -20 | tee door-v.txt
           cat samples/a-christmas-carol.txt samples/the-cricket-on-the-hearth.txt | head -c 300000 > /tmp/session.txt
           wc -c /tmp/session.txt | tee -a door-v.txt
-          echo y | npm run save -- "Door V workbench session, 31 December 2026. The workbench codeword is reindeer-workbench-31. I installed 0gm-memory in a cloud coding-agent runner and saved this long session so my agent remembers it." --with /tmp/session.txt | tee -a door-v.txt
+          printf 'y
+y
+' | npm run save -- "Door V workbench session, 31 December 2026. The workbench codeword is reindeer-workbench-31. I installed 0gm-memory in a cloud coding-agent runner and saved this long session so my agent remembers it." --with /tmp/session.txt | tee -a door-v.txt
           npm run ask -- "What is the Door V workbench codeword I saved on 31 December 2026? Quote the sentence it was in, with the date." | tee -a door-v.txt
       - name: Door VI tool
         if: inputs.stage == 'all' || inputs.stage == 'vi'
